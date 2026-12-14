@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in</title>
+<style>
+  :root {
+    --bg: #0e1020;
+    --card: #171a30;
+    --accent: #6c7cff;
+    --accent-2: #b36cff;
+    --text: #eef0ff;
+    --muted: #8a8fb5;
+    --line: #2a2e50;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 30% 20%, #1b1f45 0%, var(--bg) 60%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* ---------- Card ---------- */
+  .card {
+    width: min(380px, 90vw);
+    padding: 36px 32px 32px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+    text-align: center;
+    /* card fades in after the S has dropped */
+    opacity: 0;
+    transform: scale(.94);
+    animation: cardIn .7s cubic-bezier(.2, .8, .2, 1) 1.5s forwards;
+  }
+
+  /* ---------- The S ---------- */
+  .logo {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    display: grid;
+    place-items: center;
+    font-size: 44px;
+    font-weight: 800;
+    color: #fff;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 30px rgba(108, 124, 255, .45);
+    /* drops in big, bounces, then springs back up into place */
+    animation: sBounce 2.6s cubic-bezier(.3, .7, .4, 1) both;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---------- Form pieces: staggered entrance ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    animation: riseIn .6s cubic-bezier(.2, .8, .2, 1) forwards;
+    animation-delay: calc(2.0s + var(--i) * .12s);
+  }
+
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: .92rem; margin-bottom: 24px; }
+
+  .field { text-align: left; margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: .8rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    background: #0f1226;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(108, 124, 255, .18);
+    transform: translateY(-1px);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 13px;
+    margin-top: 6px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    transition: transform .15s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(108, 124, 255, .4); }
+  .btn:active { transform: translateY(0) scale(.98); }
+
+  .links { margin-top: 18px; font-size: .85rem; color: var(--muted); }
+  .links a { color: var(--accent); text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+
+  /* ---------- Keyframes ---------- */
+  @keyframes sBounce {
+    /* start above the screen, large (centered over the card area) */
+    0%   { transform: translateY(-420px) scale(2.4); opacity: 0; }
+    10%  { opacity: 1; }
+    /* first hit */
+    28%  { transform: translateY(150px) scale(2.4); }
+    /* bounce up */
+    40%  { transform: translateY(60px)  scale(2.4); }
+    /* second, smaller hit */
+    52%  { transform: translateY(150px) scale(2.4); }
+    60%  { transform: translateY(120px) scale(2.4); }
+    /* settle at the bottom, squash */
+    66%  { transform: translateY(150px) scale(2.5, 2.2); }
+    /* spring back up into the card and shrink to logo size */
+    82%  { transform: translateY(-14px) scale(.92, 1.08); }
+    92%  { transform: translateY(4px)   scale(1.04, .96); }
+    100% { transform: translateY(0)     scale(1); opacity: 1; }
+  }
+
+  @keyframes cardIn {
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes riseIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Respect users who prefer less motion */
+  @media (prefers-reduced-motion: reduce) {
+    .logo, .card, .reveal {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">S</div>
+
+    <h1 class="reveal" style="--i:0">Welcome back</h1>
+    <p class="sub reveal" style="--i:1">Sign in to continue</p>
+
+    <form onsubmit="return false">
+      <div class="field reveal" style="--i:2">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+      </div>
+
+      <div class="field reveal" style="--i:3">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <button class="btn reveal" style="--i:4">Sign in</button>
+    </form>
+
+    <p class="links reveal" style="--i:5">
+      <a href="#">Forgot password?</a> · <a href="#">Create account</a>
+    </p>
+  </main>
+</body>
+</html>

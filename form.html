@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in</title>
+<style>
+  /* 1. Tokens: copied from the design system frontmatter, used everywhere below */
+  :root {
+    --primary: #007d9c;
+    --primary-strong: #164e63;
+    --primary-soft: #67e8f9;
+    --accent: #0891b2;
+    --surface: #f0fbfd;
+    --surface-muted: #d4f3f8;
+    --text: #0d1117;
+    --border: #0e2d3d;
+    --danger: #DC2626;
+    --success: #16A34A;
+
+    --font: ui-monospace, SFMono-Regular, monospace;
+
+    --xs: 4px; --sm: 8px; --md: 12px; --lg: 16px; --xl: 24px; --xxl: 32px; --section: 48px;
+    --r-sm: 4px; --r-md: 8px; --r-lg: 12px;
+    --fast: 120ms; --normal: 180ms;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: var(--lg);
+    font-family: var(--font);
+    font-weight: 500;
+    color: var(--text);
+    /* 2. Atmospheric base: glass needs something to refract */
+    background:
+      radial-gradient(60rem 40rem at 15% 10%, var(--accent) 0%, transparent 55%),
+      radial-gradient(50rem 40rem at 90% 90%, var(--primary) 0%, transparent 55%),
+      var(--primary-strong);
+  }
+
+  ::selection { background-color: var(--primary-soft); color: var(--text); text-shadow: 0 0 12px var(--primary); }
+
+  /* 3. Card: forms need a solid-ish, lightly tinted surface, not heavy glass */
+  .card {
+    width: 100%;
+    max-width: 400px;
+    padding: var(--xl);
+    border-radius: var(--r-lg);
+    background: rgba(240, 251, 253, 0.94);           /* fallback: solid translucent */
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 16px 48px rgba(13, 17, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .card { background: rgba(240, 251, 253, 0.86); backdrop-filter: blur(16px) saturate(140%); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .card { background: var(--surface); backdrop-filter: none; }
+  }
+
+  h1 { margin: 0 0 var(--xs); font-size: 1.5rem; font-weight: 600; color: var(--primary-strong); }
+  .sub { margin: 0 0 var(--xl); font-size: 0.875rem; }
+
+  .field { margin-bottom: var(--lg); }
+  label { display: block; margin-bottom: var(--xs); font-size: 0.875rem; }
+
+  input[type="email"], input[type="password"] {
+    width: 100%;
+    min-height: 44px;                                /* touch target */
+    padding: var(--sm) var(--md);
+    font: inherit;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    transition: border-color var(--fast), box-shadow var(--fast);
+  }
+  input:hover { border-color: var(--primary); }
+  input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input[aria-invalid="true"] { border-color: var(--danger); }
+
+  .helper { margin: var(--xs) 0 0; font-size: 0.75rem; }
+  .error  { margin: var(--xs) 0 0; font-size: 0.75rem; color: var(--danger); }
+  .error::before { content: "⚠ "; }                  /* icon, so color is not the only signal */
+
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--xl); font-size: 0.875rem; }
+  .row label { display: flex; align-items: center; gap: var(--sm); margin: 0; }
+  .row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+  a { color: var(--primary-strong); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+
+  /* 4. Primary CTA: the one bright glass pill on the page */
+  .cta {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--md) var(--xl);
+    font: inherit;
+    font-weight: 600;
+    color: #fff;                                     /* white on #007d9c = 4.7:1, passes AA */
+    background: linear-gradient(180deg, var(--accent), var(--primary));
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 16px rgba(0, 125, 156, 0.4);
+    cursor: pointer;
+    transition: filter var(--normal), transform var(--fast), box-shadow var(--normal);
+  }
+  .cta:hover  { filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 24px rgba(103,232,249,.55); }
+  .cta:active { transform: scale(0.98); filter: brightness(0.95); }
+  .cta:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 3px; }
+  .cta[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+  .foot { margin: var(--xl) 0 0; text-align: center; font-size: 0.875rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Sign in</h1>
+    <p class="sub">Enter your email and password to continue.</p>
+
+    <form novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required aria-describedby="email-help">
+        <p class="helper" id="email-help">Use the email you registered with.</p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required
+               aria-invalid="true" aria-describedby="pw-error">
+        <p class="error" id="pw-error" role="alert">Password is required.</p>
+      </div>
+
+      <div class="row">
+        <label><input type="checkbox"> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+
+      <button class="cta" type="submit">Sign in</button>
+    </form>
+
+    <p class="foot">No account yet? <a href="#">Create one</a></p>
+  </main>
+</body>
+</html>
